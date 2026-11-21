@@ -7,6 +7,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -43,6 +44,23 @@ public class VectorController {
 
 					return new DocumentResponse(documentId, fileName, chunkCount);
 				}).toList();
+
+		return ResponseEntity.ok(documentResponse);
+	}
+
+	@GetMapping("/chunks")
+	public ResponseEntity<?> getChunks() {
+		return ResponseEntity.ok(embeddingService.vectors());
+	}
+
+	@GetMapping("/chunks/{documentId}")
+	public ResponseEntity<?> getChunks(@PathVariable String documentId) {
+
+		List<Document> documents = embeddingService.vectors();
+		
+		List<Document> documentResponse = documents
+				.stream()
+				.filter(document -> documentId.equals(document.getMetadata().get("documentId"))).toList();
 
 		return ResponseEntity.ok(documentResponse);
 	}
