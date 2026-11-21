@@ -7,8 +7,10 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.springframework.ai.document.Document;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -16,6 +18,9 @@ public class EmbeddingService {
 
 	private final VectorStore vectorStore;
 	private final List<Document> storedDocuments = new CopyOnWriteArrayList<Document>();
+	
+	@Autowired
+	private EmbeddingModel embeddingModel;
 
 	public EmbeddingService(VectorStore vectorStore) {
 		this.vectorStore = vectorStore;
@@ -50,6 +55,10 @@ public class EmbeddingService {
 				.build();
 		
 		return vectorStore.similaritySearch(searchRequest);
+	}
+	
+	public float[] getEmbedding(String chunk) {
+		return embeddingModel.embed(chunk);
 	}
 	
 	public List<Document> vectors() {
